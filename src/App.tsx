@@ -20,6 +20,8 @@ import { ContentWriterPopover } from './components/ContentWriterPopover';
 import { ImageGeneratorView } from './components/ImageGeneratorView';
 import { LibraryView } from './components/LibraryView';
 import { CodexView } from './components/CodexView';
+import { ApiKeyModal } from './components/ApiKeyModal';
+import { callChatApi, callGenerateTitleApi } from './lib/geminiService';
 import {
   Conversation,
   ChatMessage,
@@ -53,6 +55,7 @@ export default function App() {
 
   // UI state
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     return localStorage.getItem('nexai_theme') === 'dark';
   });
@@ -217,23 +220,13 @@ export default function App() {
         ? `${presetUsed.systemInstruction} Tone requirement: ${toneUsed}.`
         : 'You are NexAI, an intelligent AI assistant and expert content writer in both English and Hindi (हिंदी). Respond articulately in formatted markdown with clean headings, lists, and high readability.';
 
-      // Call Express Backend API (Secure Gemini Call)
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: updatedMessages,
-          systemInstruction,
-          enableSearchGrounding: searchGrounding,
-          contentLanguage: contentLanguage
-        })
+      // Call Gemini API (Hybrid backend Express / client-side static fallback)
+      const data = await callChatApi({
+        messages: updatedMessages,
+        systemInstruction,
+        enableSearchGrounding: searchGrounding,
+        contentLanguage: contentLanguage
       });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Server error occurred');
-      }
 
       const assistantMsg: ChatMessage = {
         id: 'msg_' + Date.now(),
@@ -249,15 +242,7 @@ export default function App() {
       let convTitle = existingConv.title;
       if (updatedMessages.length <= 2) {
         try {
-          const titleRes = await fetch('/api/generate-title', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: trimmed })
-          });
-          const titleData = await titleRes.json();
-          if (titleData.title) {
-            convTitle = titleData.title;
-          }
+          convTitle = await callGenerateTitleApi(trimmed);
         } catch (err) {
           console.warn('Title generation failed:', err);
         }
@@ -285,10 +270,17 @@ export default function App() {
       });
     } catch (err: any) {
       console.error('Chat request error:', err);
+
+      let errText = `⚠️ Sorry, an error occurred: ${err.message || 'Failed to connect to AI server.'}`;
+      if (err.message === 'GEMINI_KEY_REQUIRED') {
+        setIsApiKeyModalOpen(true);
+        errText = '🔑 **Gemini API Key Required**\n\nTo use NexAI on GitHub Pages, please click the **API Key** button at the top right or enter your free Gemini API Key from Google AI Studio.';
+      }
+
       const errorMsg: ChatMessage = {
         id: 'msg_err_' + Date.now(),
         role: 'assistant',
-        content: `⚠️ Sorry, an error occurred: ${err.message || 'Failed to connect to AI server.'}`,
+        content: errText,
         timestamp: new Date().toISOString()
       };
 
@@ -359,6 +351,12 @@ export default function App() {
           onSelectModel={setSelectedModel}
           darkMode={darkMode}
           onToggleDarkMode={() => setDarkMode(!darkMode)}
+          onOpenApiKeyModal={() => setIsApiKeyModalOpen(true)}
+        />
+
+        <ApiKeyModal
+          isOpen={isApiKeyModalOpen}
+          onClose={() => setIsApiKeyModalOpen(false)}
         />
 
         {/* Tab Router Views */}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Image as ImageIcon, Sparkles, Download, Loader2 } from 'lucide-react';
+import { callChatApi } from '../lib/geminiService';
 
 export const ImageGeneratorView: React.FC = () => {
   const [prompt, setPrompt] = useState('');
@@ -14,23 +15,17 @@ export const ImageGeneratorView: React.FC = () => {
     setIsGenerating(true);
 
     try {
-      // Prompt expansion using backend
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: [
-            {
-              role: 'user',
-              content: `Describe an engaging, vibrant visual image scene based on this idea: "${prompt}". Provide 1 descriptive illustration sentence for visual artwork.`
-            }
-          ]
-        })
+      // Prompt expansion using hybrid Gemini client/server call
+      const data = await callChatApi({
+        messages: [
+          {
+            role: 'user',
+            content: `Describe an engaging, vibrant visual image scene based on this idea: "${prompt}". Provide 1 descriptive illustration sentence for visual artwork.`
+          }
+        ]
       });
 
-      const data = await res.json();
-      // Placeholder SVG/Canvas graphic generator with Gemini expanded description
-      const descText = encodeURIComponent(data.content || prompt);
+      // Placeholder graphic generator with seed
       const newImageUrl = `https://picsum.photos/seed/${Date.now()}/800/800`;
 
       setTimeout(() => {
@@ -39,6 +34,8 @@ export const ImageGeneratorView: React.FC = () => {
       }, 1500);
     } catch (error) {
       console.error(error);
+      const newImageUrl = `https://picsum.photos/seed/${Date.now()}/800/800`;
+      setGeneratedImages((prev) => [newImageUrl, ...prev]);
       setIsGenerating(false);
     }
   };
