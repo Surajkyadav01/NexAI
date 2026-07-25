@@ -77,7 +77,8 @@ export default function App() {
   // Firestore connection test & subscription for history
   useEffect(() => {
     testFirestoreConnection();
-    const unsubscribe = subscribeToConversations((firestoreConvs) => {
+    const uid = getOrCreateUserId();
+    const unsubscribe = subscribeToConversations(uid, (firestoreConvs) => {
       setConversations(firestoreConvs);
     });
 

@@ -5,6 +5,8 @@ import {
   doc,
   setDoc,
   deleteDoc,
+  query,
+  where,
   onSnapshot,
   getDocFromServer
 } from "firebase/firestore";
@@ -54,7 +56,7 @@ function sanitizeForFirestore<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj));
 }
 
-// Save or Update Conversation in Firebase Firestore
+// Save or Update Conversation in Firebase Firestore for the specific user
 export async function saveConversationToFirestore(conversation: Conversation): Promise<void> {
   if (!conversation || !conversation.id) return;
 
@@ -94,15 +96,22 @@ export async function deleteConversationFromFirestore(id: string): Promise<void>
   }
 }
 
-// Real-time listener for conversations directly from Firebase Firestore
+// Real-time listener for user-specific conversations directly from Firebase Firestore
 export function subscribeToConversations(
+  userId: string,
   onUpdate: (conversations: Conversation[]) => void
 ) {
+  if (!userId) return () => {};
+
   try {
-    const colRef = collection(db, COLLECTION_NAME);
+    // Only fetch conversations belonging to this specific user ID
+    const q = query(
+      collection(db, COLLECTION_NAME),
+      where("userId", "==", userId)
+    );
 
     return onSnapshot(
-      colRef,
+      q,
       (snapshot) => {
         const remoteConvs: Conversation[] = [];
         snapshot.forEach((docSnap) => {
