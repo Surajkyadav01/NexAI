@@ -13,21 +13,16 @@
         "category": { "type": "string" },
         "pinned": { "type": "boolean" },
         "messages": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "id": { "type": "string" },
-              "role": { "type": "string" },
-              "content": { "type": "string" },
-              "timestamp": { "type": "string" },
-              "attachments": { "type": "array" },
-              "platformPreset": { "type": "string" }
-            }
-          }
+          "type": "array"
         }
       },
       "required": ["id", "title", "createdAt", "updatedAt", "messages"]
+    }
+  },
+  "firestore": {
+    "/conversations/{conversationId}": {
+      "schema": "#/entities/Conversation",
+      "description": "User chat conversation history"
     }
   }
 }

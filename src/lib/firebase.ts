@@ -1,13 +1,12 @@
 import { initializeApp } from "firebase/app";
 import {
-  initializeFirestore,
+  getFirestore,
   collection,
   doc,
   setDoc,
   deleteDoc,
-  query,
-  where,
-  onSnapshot
+  onSnapshot,
+  getDocFromServer
 } from "firebase/firestore";
 import firebaseConfig from "../../firebase-applet-config.json";
 import { Conversation } from "../types";
@@ -22,12 +21,25 @@ const app = initializeApp({
   appId: firebaseConfig.appId,
 });
 
-// Initialize Firestore with long-polling fallback for robust iframe/container connectivity
+// Initialize Firestore
 export const db = firebaseConfig.firestoreDatabaseId
-  ? initializeFirestore(app, { experimentalAutoDetectLongPolling: true }, firebaseConfig.firestoreDatabaseId)
-  : initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+  ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
+  : getFirestore(app);
 
-// Get persistent user ID for browser session history
+const COLLECTION_NAME = "conversations";
+
+// Validate Connection to Firestore on startup
+export async function testFirestoreConnection(): Promise<boolean> {
+  try {
+    await getDocFromServer(doc(db, "test", "connection"));
+    return true;
+  } catch (error) {
+    console.warn("Firestore connection status:", error);
+    return false;
+  }
+}
+
+// Get or create persistent user ID for browser session history
 export function getOrCreateUserId(): string {
   let uid = localStorage.getItem("nexai_user_id");
   if (!uid) {
@@ -37,43 +49,44 @@ export function getOrCreateUserId(): string {
   return uid;
 }
 
-const COLLECTION_NAME = "conversations";
-
 // Helper to strip undefined values recursively for Firestore compatibility
 function sanitizeForFirestore<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj));
 }
 
-// Save or Update Conversation in Firestore
+// Save or Update Conversation in Firebase Firestore
 export async function saveConversationToFirestore(conversation: Conversation): Promise<void> {
-  try {
-    if (!conversation || !conversation.id) return;
-    const userId = conversation.userId || getOrCreateUserId();
-    const docRef = doc(db, COLLECTION_NAME, conversation.id);
-    
-    // Filter out temporary UI state flags like 'isThinking' from messages before saving
-    const sanitizedMessages = (conversation.messages || []).map((msg) => {
-      const { isThinking, ...rest } = msg;
-      return rest;
-    });
+  if (!conversation || !conversation.id) return;
 
-    const cleanedData = sanitizeForFirestore({
-      ...conversation,
-      userId,
-      messages: sanitizedMessages,
-      updatedAt: new Date().toISOString()
-    });
-    
+  const userId = conversation.userId || getOrCreateUserId();
+
+  // Filter out temporary UI state flags like 'isThinking' from messages before saving
+  const sanitizedMessages = (conversation.messages || []).map((msg) => {
+    const { isThinking, ...rest } = msg;
+    return rest;
+  });
+
+  const updatedConv: Conversation = {
+    ...conversation,
+    userId,
+    messages: sanitizedMessages,
+    updatedAt: conversation.updatedAt || new Date().toISOString()
+  };
+
+  try {
+    const docRef = doc(db, COLLECTION_NAME, updatedConv.id);
+    const cleanedData = sanitizeForFirestore(updatedConv);
     await setDoc(docRef, cleanedData, { merge: true });
   } catch (error) {
-    console.error("Error saving conversation to Firestore:", error);
+    console.error("Firestore save error:", error);
   }
 }
 
-// Delete Conversation permanently from Firestore
+// Delete Conversation permanently from Firebase Firestore
 export async function deleteConversationFromFirestore(id: string): Promise<void> {
+  if (!id) return;
+
   try {
-    if (!id) return;
     const docRef = doc(db, COLLECTION_NAME, id);
     await deleteDoc(docRef);
   } catch (error) {
@@ -81,37 +94,33 @@ export async function deleteConversationFromFirestore(id: string): Promise<void>
   }
 }
 
-// Real-time listener for user's conversations from Firestore
+// Real-time listener for conversations directly from Firebase Firestore
 export function subscribeToConversations(
-  userId: string,
   onUpdate: (conversations: Conversation[]) => void
 ) {
   try {
-    if (!userId) return () => {};
-    const q = query(
-      collection(db, COLLECTION_NAME),
-      where("userId", "==", userId)
-    );
+    const colRef = collection(db, COLLECTION_NAME);
 
     return onSnapshot(
-      q,
+      colRef,
       (snapshot) => {
-        const convs: Conversation[] = [];
-        snapshot.forEach((doc) => {
-          convs.push(doc.data() as Conversation);
+        const remoteConvs: Conversation[] = [];
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data() as Conversation;
+          if (data && data.id) {
+            remoteConvs.push(data);
+          }
         });
 
-        // Sort by updatedAt desc
-        convs.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
-        onUpdate(convs);
+        // Sort by updatedAt descending (newest first)
+        remoteConvs.sort(
+          (a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime()
+        );
+
+        onUpdate(remoteConvs);
       },
       (err) => {
-        // Handle transient connection issues or permission errors gracefully
-        if (err.code === 'unavailable') {
-          console.warn("Firestore connection transiently offline, retrying automatically...");
-        } else {
-          console.error("Firestore snapshot error:", err);
-        }
+        console.error("Firestore real-time subscription error:", err);
       }
     );
   } catch (error) {

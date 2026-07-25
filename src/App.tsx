@@ -33,11 +33,12 @@ import {
   getOrCreateUserId,
   saveConversationToFirestore,
   deleteConversationFromFirestore,
-  subscribeToConversations
+  subscribeToConversations,
+  testFirestoreConnection
 } from './lib/firebase';
 
 export default function App() {
-  const [userId, setUserId] = useState<string>(() => getOrCreateUserId());
+  const [userId] = useState<string>(() => getOrCreateUserId());
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>('chat');
@@ -73,15 +74,15 @@ export default function App() {
     }
   }, [darkMode]);
 
-  // Firestore subscription for history
+  // Firestore connection test & subscription for history
   useEffect(() => {
-    const uid = userId || getOrCreateUserId();
-    const unsubscribe = subscribeToConversations(uid, (firestoreConvs) => {
+    testFirestoreConnection();
+    const unsubscribe = subscribeToConversations((firestoreConvs) => {
       setConversations(firestoreConvs);
     });
 
     return () => unsubscribe();
-  }, [userId]);
+  }, []);
 
   // Current conversation
   const currentConversation = conversations.find((c) => c.id === activeConversationId);
