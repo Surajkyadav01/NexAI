@@ -5,8 +5,7 @@ import {
   Sparkles,
   Moon,
   Sun,
-  Bot,
-  Key
+  Bot
 } from 'lucide-react';
 
 interface ChatHeaderProps {
@@ -16,7 +15,6 @@ interface ChatHeaderProps {
   onSelectModel: (model: string) => void;
   darkMode: boolean;
   onToggleDarkMode: () => void;
-  onOpenApiKeyModal?: () => void;
 }
 
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
@@ -25,8 +23,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   selectedModel,
   onSelectModel,
   darkMode,
-  onToggleDarkMode,
-  onOpenApiKeyModal
+  onToggleDarkMode
 }) => {
   const [modelDropdownOpen, setModelDropdownOpen] = useState(false);
 
@@ -88,17 +85,6 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
       {/* Right Header Actions */}
       <div className="flex items-center gap-1.5">
-        {onOpenApiKeyModal && (
-          <button
-            onClick={onOpenApiKeyModal}
-            className="p-2 text-neutral-500 hover:text-emerald-600 dark:text-neutral-400 dark:hover:text-emerald-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-xl transition-colors flex items-center gap-1 text-xs font-medium"
-            title="Configure Gemini API Key"
-          >
-            <Key className="w-4 h-4 text-emerald-500" />
-            <span className="hidden sm:inline">API Key</span>
-          </button>
-        )}
-
         <button
           onClick={onToggleDarkMode}
           className="p-2 text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-xl transition-colors"

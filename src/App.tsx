@@ -20,7 +20,6 @@ import { ContentWriterPopover } from './components/ContentWriterPopover';
 import { ImageGeneratorView } from './components/ImageGeneratorView';
 import { LibraryView } from './components/LibraryView';
 import { CodexView } from './components/CodexView';
-import { ApiKeyModal } from './components/ApiKeyModal';
 import { callChatApi, callGenerateTitleApi } from './lib/geminiService';
 import {
   Conversation,
@@ -55,7 +54,6 @@ export default function App() {
 
   // UI state
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     return localStorage.getItem('nexai_theme') === 'dark';
   });
@@ -273,8 +271,7 @@ export default function App() {
 
       let errText = `⚠️ Sorry, an error occurred: ${err.message || 'Failed to connect to AI server.'}`;
       if (err.message === 'GEMINI_KEY_REQUIRED') {
-        setIsApiKeyModalOpen(true);
-        errText = '🔑 **Gemini API Key Required**\n\nTo use NexAI on GitHub Pages, please click the **API Key** button at the top right or enter your free Gemini API Key from Google AI Studio.';
+        errText = '🔑 **Gemini API Key Missing**\n\nPlease ensure your `VITE_GEMINI_API_KEY` is configured in GitHub Actions secrets.';
       }
 
       const errorMsg: ChatMessage = {
@@ -351,12 +348,6 @@ export default function App() {
           onSelectModel={setSelectedModel}
           darkMode={darkMode}
           onToggleDarkMode={() => setDarkMode(!darkMode)}
-          onOpenApiKeyModal={() => setIsApiKeyModalOpen(true)}
-        />
-
-        <ApiKeyModal
-          isOpen={isApiKeyModalOpen}
-          onClose={() => setIsApiKeyModalOpen(false)}
         />
 
         {/* Tab Router Views */}
