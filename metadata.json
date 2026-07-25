@@ -1,0 +1,10 @@
+{
+  "name": "NexAI",
+  "description": "NexAI assistant and social media content generator with file uploads, voice input, dark/light mode, and Firebase history.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

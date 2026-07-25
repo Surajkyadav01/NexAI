@@ -1,0 +1,33 @@
+{
+  "entities": {
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Chat session history stored in Firestore",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "category": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "role": { "type": "string" },
+              "content": { "type": "string" },
+              "timestamp": { "type": "string" },
+              "attachments": { "type": "array" },
+              "platformPreset": { "type": "string" }
+            }
+          }
+        }
+      },
+      "required": ["id", "title", "createdAt", "updatedAt", "messages"]
+    }
+  }
+}
