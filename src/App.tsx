@@ -273,7 +273,9 @@ export default function App() {
 
       let errText = `⚠️ Sorry, an error occurred: ${err.message || 'Failed to connect to AI server.'}`;
       if (err.message === 'GEMINI_KEY_REQUIRED') {
-        errText = '🔑 **Gemini API Key Missing**\n\nPlease ensure your `VITE_GEMINI_API_KEY` is configured in GitHub Actions secrets.';
+        errText = `🔑 **Gemini API Key Required**
+
+Please ensure \`VITE_GEMINI_API_KEY\` is added in your **Vercel Project Settings ➔ Environment Variables** and redeploy the app.`;
       }
 
       const errorMsg: ChatMessage = {

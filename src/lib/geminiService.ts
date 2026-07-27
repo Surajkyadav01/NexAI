@@ -7,6 +7,9 @@ export function getStoredGeminiApiKey(): string {
   const viteKey = (import.meta as any).env?.VITE_GEMINI_API_KEY;
   if (viteKey && viteKey.trim()) return viteKey.trim();
 
+  const plainKey = (import.meta as any).env?.GEMINI_API_KEY;
+  if (plainKey && plainKey.trim()) return plainKey.trim();
+
   return '';
 }
 
