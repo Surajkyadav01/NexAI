@@ -30,13 +30,19 @@ export const db = firebaseConfig.firestoreDatabaseId
 
 const COLLECTION_NAME = "conversations";
 
-// Validate Connection to Firestore on startup
+// Validate Connection to Firestore on startup without hanging or throwing 10s warnings
 export async function testFirestoreConnection(): Promise<boolean> {
   try {
-    await getDocFromServer(doc(db, "test", "connection"));
+    const timeoutPromise = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("Firestore connection test timeout")), 3000)
+    );
+    await Promise.race([
+      getDocFromServer(doc(db, "test", "connection")),
+      timeoutPromise
+    ]);
     return true;
   } catch (error) {
-    console.warn("Firestore connection status:", error);
+    // Graceful offline fallback - Firestore offline cache handles data seamlessly
     return false;
   }
 }

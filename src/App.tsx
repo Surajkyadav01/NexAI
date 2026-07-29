@@ -533,7 +533,7 @@ Please ensure \`VITE_GEMINI_API_KEY\` is added in your **Vercel Project Settings
               /* Center Hero View when no messages */
               <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto">
                 <div className="w-full max-w-3xl mx-auto flex flex-col items-center space-y-5 sm:space-y-6 my-auto py-6 animate-in fade-in duration-300">
-                  <NexAiLogo size="2xl" className="shadow-xl shadow-cyan-500/15 hover:scale-105 transition-transform duration-300" />
+                  <NexAiLogo size="xl" className="shadow-md shadow-indigo-500/15 hover:scale-105 transition-transform duration-300" />
 
                   <div className="space-y-2 sm:space-y-3 text-center max-w-xl">
                     <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-800 dark:text-neutral-100">
