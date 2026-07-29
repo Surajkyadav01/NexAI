@@ -21,6 +21,7 @@ import {
   X
 } from 'lucide-react';
 import { Conversation, ActiveTab } from '../types';
+import { NexAiLogo } from './NexAiLogo';
 
 interface SidebarProps {
   conversations: Conversation[];
@@ -222,9 +223,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={() => onSelectTab('chat')}
             className="flex items-center gap-2 font-semibold text-neutral-800 dark:text-neutral-100 text-sm hover:opacity-80 transition-opacity"
           >
-            <div className="w-6 h-6 rounded-md bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
-              <Sparkles className="w-3.5 h-3.5" />
-            </div>
+            <NexAiLogo size="sm" />
             <span>NexAI</span>
           </button>
 

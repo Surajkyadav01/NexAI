@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { NexAiLogo } from './NexAiLogo';
 import {
   ChevronDown,
   PanelLeft,
@@ -50,8 +51,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         <div className="relative">
           <button
             onClick={() => setModelDropdownOpen(!modelDropdownOpen)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-neutral-800 dark:text-neutral-100 font-semibold text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-neutral-800 dark:text-neutral-100 font-semibold text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
           >
+            <NexAiLogo size="xs" />
             <span>NexAI</span>
             <ChevronDown className="w-4 h-4 text-neutral-400" />
           </button>

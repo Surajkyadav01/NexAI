@@ -14,6 +14,7 @@ import {
   Globe
 } from 'lucide-react';
 import { ChatMessage } from '../types';
+import { NexAiLogo } from './NexAiLogo';
 
 interface ChatMessageItemProps {
   message: ChatMessage;
@@ -67,9 +68,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({ message }) => 
               <User className="w-4 h-4" />
             </div>
           ) : (
-            <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-sm">
-              <Sparkles className="w-4 h-4" />
-            </div>
+            <NexAiLogo size="md" />
           )}
         </div>
 

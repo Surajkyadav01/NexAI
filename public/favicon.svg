@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <radialGradient id="bgGradFav" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#0a1026" />
+      <stop offset="60%" stop-color="#040714" />
+      <stop offset="100%" stop-color="#02030a" />
+    </radialGradient>
+
+    <linearGradient id="arcGradFav" x1="0%" y1="100%" x2="80%" y2="0%">
+      <stop offset="0%" stop-color="#a855f7" />
+      <stop offset="35%" stop-color="#3b82f6" />
+      <stop offset="70%" stop-color="#06b6d4" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+
+    <linearGradient id="nLeftGradFav" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+
+    <linearGradient id="nDiagGradFav" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00d2ff" />
+      <stop offset="45%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#4f46e5" />
+    </linearGradient>
+
+    <filter id="glowSoftFav" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+
+    <filter id="starGlowFav" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bgGradFav)" />
+
+  <path d="M 375 125 A 175 175 0 1 0 375 385" 
+        fill="none" 
+        stroke="url(#arcGradFav)" 
+        stroke-width="12" 
+        stroke-linecap="round" 
+        filter="url(#glowSoftFav)" />
+
+  <g id="nShapeFav">
+    <path d="M 178 145 C 178 135, 226 135, 226 145 L 226 325 C 226 335, 178 335, 178 325 Z" 
+          fill="url(#nLeftGradFav)" />
+
+    <path d="M 162 142 C 162 128, 210 128, 238 148 L 358 336 C 372 356, 368 368, 346 368 L 315 368 C 300 368, 288 358, 288 342 L 162 160 Z" 
+          fill="url(#nDiagGradFav)" />
+
+    <path d="M 320 190 L 366 170 C 374 167, 374 178, 374 188 L 374 342 C 374 358, 358 368, 342 368 C 320 368, 320 352, 320 338 Z" 
+          fill="url(#nDiagGradFav)" />
+  </g>
+
+  <g filter="url(#starGlowFav)" transform="translate(355, 155)">
+    <path d="M 0 -26 Q 0 0 -26 0 Q 0 0 0 26 Q 0 0 26 0 Q 0 0 0 -26 Z" fill="#00f0ff" />
+    <path d="M 0 -15 Q 0 0 -15 0 Q 0 0 0 15 Q 0 0 15 0 Q 0 0 0 -15 Z" fill="#ffffff" />
+  </g>
+
+  <text x="188" y="362" 
+        font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" 
+        font-weight="900" 
+        font-size="44" 
+        fill="#ffffff" 
+        letter-spacing="2">AI</text>
+</svg>
