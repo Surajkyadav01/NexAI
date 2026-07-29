@@ -1,4 +1,5 @@
 import React from 'react';
+import nexAiLogo from '../assets/nexai-logo.jpg';
 
 interface NexAiLogoProps {
   className?: string;
@@ -19,7 +20,7 @@ export const NexAiLogo: React.FC<NexAiLogoProps> = ({ className = '', size = 'md
 
   return (
     <img
-      src="/nexai-logo.jpg"
+      src={nexAiLogo}
       alt="NexAI Logo"
       className={`${dimClass} object-cover select-none shrink-0 ${className}`}
       referrerPolicy="no-referrer"
